@@ -66,6 +66,8 @@ Each app that consumes the identity headers gets its own secret, set in
 edge-plane's `.env` (`DOCINT_EDGE_SECRET`,
 `NEXTEXT_EDGE_SECRET`, `TRANSLATOR_EDGE_SECRET`, `GHOSTWRITER_EDGE_SECRET`)
 and, with the same value under the same name, in that app's own `.env`.
+edge-plane requires all of them: compose refuses to start while one is
+unset. deploy's `make env ENV_GENERATE=1` generates each into both files.
 The gateway sends it as `X-Edge-Secret` on every request it proxies to
 the app (the `header_up` lines in `caddy/Caddyfile`). The app's frontend
 passes request headers through to its backend, and the backend:
@@ -88,12 +90,14 @@ are reachable from every app frontend on `edge-net`. obs-plane therefore
 puts a guard in front of each, in the same network namespace, with a
 secret of its own:
 
-- `GRAFANA_EDGE_SECRET` (`/grafana`) works like the apps' secrets: unset,
-  the headers are trusted as before.
-- `AUDIT_EDGE_SECRET` (`/audit`) is required: compose refuses to start
-  without it. With a mismatch, the audit-trail viewer refuses every
-  request, so `/audit` answers 403 until both `.env` files carry the
-  same value.
+- `GRAFANA_EDGE_SECRET` (`/grafana`): with a mismatch the guard drops
+  the identity headers, so Grafana shows its login form.
+- `AUDIT_EDGE_SECRET` (`/audit`): with a mismatch, the audit-trail viewer
+  refuses every request, so `/audit` answers 403 until both `.env` files
+  carry the same value.
+
+Both are required on both sides: compose refuses to start without them
+(obs-plane since v0.18.0 for `GRAFANA_EDGE_SECRET`).
 
 Direct service-to-service calls do not use the edge secret. docint's call
 to Nextext authenticates with a service token instead (Nextext's

@@ -111,11 +111,12 @@ https://{$EDGE_HOST}:443 {
 	# own secret (from .env): its backend trusts X-Auth-* only when the
 	# secret matches, because the backends sit on shared networks where any
 	# container could otherwise send forged identity headers. Per-app values
-	# keep one app from impersonating users towards another. The quotes make
-	# an unset secret an empty header, which an app without its own secret
-	# ignores. X-Request-ID is the id this gateway also logs (`uuid` in
-	# access_log), so its line can be matched with the app's records. Grafana gets neither:
-	# it cannot check a secret and is reachable on edge-net only.
+	# keep one app from impersonating users towards another. compose refuses
+	# to start while any secret is unset; the quotes keep one that is missing
+	# anyway (a bare `caddy adapt`) an empty header instead of a parse error.
+	# X-Request-ID is the id this gateway also logs (`uuid` in access_log),
+	# so its line can be matched with the app's records. obs-plane's two
+	# Grafanas get the same pair, checked by the guard in front of each.
 	#
 	# App routes: prefix is NOT stripped — each upstream serves under
 	# its sub-path (SPA base / serve_from_sub_path; delivery steps ②–④).

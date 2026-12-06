@@ -69,7 +69,7 @@ make nuke           # DESTROYS edge-state + edge-ca volumes — interactive; new
 `docs/runbooks/env-sync.md`, For member authors); check with
 `python3 -B ../deploy/scripts/check_env_examples.py .`.
 
-First-time setup: `cp .env.example .env` (set `EDGE_HOST`, the `AUTHELIA_*` and `AUDIT_EDGE_SECRET` secrets —
+First-time setup: `cp .env.example .env` (set `EDGE_HOST`, the `AUTHELIA_*` secrets and the six `*_EDGE_SECRET`s —
 storage encryption key must be right **before first up**, see
 `docs/user-accounts.md`),
 `cp authelia/users.template.yml authelia/users.yml`, `make user`.
