@@ -43,6 +43,18 @@
 	}
 }
 
+# The gateway's own session cookie stays with the gateway. No upstream needs
+# it, and an upstream that received it could present it here as the user,
+# reaching every other route past the per-app edge secrets. Imported into
+# every upstream's reverse_proxy block (scripts/check-edge-secrets.sh checks
+# that); an upstream's own cookies pass on unchanged.
+(no_session_cookie) {
+	header_up Cookie `(^|;\s*)authelia_session=[^;]*` ""
+	# A leading separator left by the first line: some parsers drop the
+	# whole header when it starts with "; ".
+	header_up Cookie `^;\s*` ""
+}
+
 # Access log: one JSON line per request with the authenticated account
 # (`user`) and Caddy's request id (`uuid`, the value the app upstreams
 # receive as X-Request-ID). The query string is cut from the URI and
@@ -61,6 +73,20 @@
 	log_append user {http.request.header.X-Auth-User}
 }
 
+# Response headers for what this gateway serves itself: the portal (with its
+# password form), /auth-code, /info and their assets. Authelia's portal and
+# the apps set their own. The CSP restricts only what needs no exception
+# for the pages' inline scripts and styles: framing, <base>, plugins and
+# form targets.
+(own_page) {
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy same-origin
+		Content-Security-Policy "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'"
+	}
+}
+
 http://{$EDGE_HOST}:80 {
 	redir https://{$EDGE_HOST}{uri} permanent
 }
@@ -73,6 +99,10 @@ https://{$EDGE_HOST}:443 {
 	tls {$EDGE_TLS:internal}
 	import strip_identity
 	import access_log
+	# HSTS on every response: a browser that has been here refuses plain
+	# HTTP and a certificate warning for a year (docs/tls-runbook.md#hsts).
+	# Browsers ignore it when EDGE_HOST is an IP address.
+	header Strict-Transport-Security "max-age=31536000"
 
 	# Vendored infra-ui design tokens (landing/tokens.css — see its header
 	# for provenance): plain design-token CSS, not sensitive, so it's
@@ -83,6 +113,7 @@ https://{$EDGE_HOST}:443 {
 	# resolves the same way from both landing and auth-code.
 	@tokens path /tokens.css
 	handle @tokens {
+		import own_page
 		root * /srv/landing
 		file_server
 	}
@@ -94,6 +125,7 @@ https://{$EDGE_HOST}:443 {
 	# and the files say nothing about anyone.
 	@brand path /favicon.ico /favicon.svg /favicon-32.png /apple-touch-icon.png
 	handle @brand {
+		import own_page
 		root * /srv/landing
 		file_server
 	}
@@ -111,11 +143,12 @@ https://{$EDGE_HOST}:443 {
 	# own secret (from .env): its backend trusts X-Auth-* only when the
 	# secret matches, because the backends sit on shared networks where any
 	# container could otherwise send forged identity headers. Per-app values
-	# keep one app from impersonating users towards another. The quotes make
-	# an unset secret an empty header, which an app without its own secret
-	# ignores. X-Request-ID is the id this gateway also logs (`uuid` in
-	# access_log), so its line can be matched with the app's records. Grafana gets neither:
-	# it cannot check a secret and is reachable on edge-net only.
+	# keep one app from impersonating users towards another. compose refuses
+	# to start while any secret is unset; the quotes keep one that is missing
+	# anyway (a bare `caddy adapt`) an empty header instead of a parse error.
+	# X-Request-ID is the id this gateway also logs (`uuid` in access_log),
+	# so its line can be matched with the app's records. obs-plane's two
+	# Grafanas get the same pair, checked by the guard in front of each.
 	#
 	# App routes: prefix is NOT stripped — each upstream serves under
 	# its sub-path (SPA base / serve_from_sub_path; delivery steps ②–④).
@@ -127,6 +160,7 @@ https://{$EDGE_HOST}:443 {
 		import authed
 		reverse_proxy docint-frontend:8080 {
 			header_up X-Edge-Secret "{$DOCINT_EDGE_SECRET}"
+			import no_session_cookie
 			header_up X-Request-ID {http.request.uuid}
 		}
 	}
@@ -135,6 +169,7 @@ https://{$EDGE_HOST}:443 {
 		import authed
 		reverse_proxy nextext-frontend:8080 {
 			header_up X-Edge-Secret "{$NEXTEXT_EDGE_SECRET}"
+			import no_session_cookie
 			header_up X-Request-ID {http.request.uuid}
 		}
 	}
@@ -143,6 +178,7 @@ https://{$EDGE_HOST}:443 {
 		import authed
 		reverse_proxy translator-frontend:8080 {
 			header_up X-Edge-Secret "{$TRANSLATOR_EDGE_SECRET}"
+			import no_session_cookie
 			header_up X-Request-ID {http.request.uuid}
 		}
 	}
@@ -154,6 +190,7 @@ https://{$EDGE_HOST}:443 {
 		import authed
 		reverse_proxy ghostwriter-frontend:8080 {
 			header_up X-Edge-Secret "{$GHOSTWRITER_EDGE_SECRET}"
+			import no_session_cookie
 			header_up X-Request-ID {http.request.uuid}
 		}
 	}
@@ -164,6 +201,7 @@ https://{$EDGE_HOST}:443 {
 		import authed
 		reverse_proxy grafana:3000 {
 			header_up X-Edge-Secret "{$GRAFANA_EDGE_SECRET}"
+			import no_session_cookie
 			header_up X-Request-ID {http.request.uuid}
 		}
 	}
@@ -177,6 +215,7 @@ https://{$EDGE_HOST}:443 {
 		import authed
 		reverse_proxy grafana-audit:3000 {
 			header_up X-Edge-Secret "{$AUDIT_EDGE_SECRET}"
+			import no_session_cookie
 			header_up X-Request-ID {http.request.uuid}
 		}
 	}
@@ -188,6 +227,7 @@ https://{$EDGE_HOST}:443 {
 	@authcode path /auth-code /auth-code/*
 	handle @authcode {
 		import authed
+		import own_page
 		root * /srv/authcode
 		rewrite * /index.html
 		templates
@@ -203,6 +243,7 @@ https://{$EDGE_HOST}:443 {
 	# digits and hyphens, so the *.example.md templates never render.
 	@info path /info/*
 	handle @info {
+		import own_page
 		root * /srv/landing
 		rewrite * /info.html
 		templates {
@@ -224,6 +265,7 @@ https://{$EDGE_HOST}:443 {
 	# directly.
 	handle {
 		import authed
+		import own_page
 		root * /srv/landing
 		templates {
 			root /srv/portal

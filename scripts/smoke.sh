@@ -8,12 +8,16 @@
 #   4. client-forged X-Auth-User, X-Auth-Groups, and X-Auth-Name headers
 #      NEVER reach the upstream
 #   4b. the upstream receives the gateway's X-Edge-Secret and a gateway-
-#      generated X-Request-ID, never the client-forged ones
+#      generated X-Request-ID, never the client-forged ones, and none of
+#      the session cookies the login set
 #   4c. /grafana and /audit refuse a user outside their group, in any
 #      letter case
 #   4d. /ghostwriter (bare prefix, /ghostwriter/, any letter case) is routed
 #      behind forward_auth: 302 -> /auth without a session; with one, 502 or
 #      200 and never the portal's app grid
+#   4e. every response carries HSTS, and the gateway's own pages (portal,
+#      /auth-code, /info, their assets) the framing, sniffing, referrer and
+#      CSP headers
 #   5. logout destroys the session server-side - replaying the pre-logout
 #      cookie is rejected
 #   6. the logins above reach the audit trail: auth-audit exported them as
@@ -128,6 +132,20 @@ grep -qi "forged-request-id" <<<"$body" && fail "forged X-Request-ID reached the
 $body"
 echo "ok: X-Edge-Secret + X-Request-ID set by the gateway; forged values replaced"
 
+# The cookies the login put in the jar (Netscape format: name in field 6;
+# HttpOnly ones start with "#HttpOnly_", comments with "# ") stay with the
+# gateway: the request above sent them, the upstream must not see them.
+jar_cookies=0
+while read -r cookie; do
+  jar_cookies=$((jar_cookies + 1))
+  if grep -qiE "^Cookie:.*[ ;]${cookie}=" <<<"$body"; then
+    fail "session cookie $cookie reached the upstream:
+$body"
+  fi
+done < <(awk '!/^# / && NF >= 7 { print $6 }' "$JAR")
+[[ "$jar_cookies" -gt 0 ]] || fail "the login put no cookie in the jar"
+echo "ok: the session cookies ($jar_cookies) stay with the gateway"
+
 # Portal reachable with the session, and actually the portal: the rendered
 # page must contain the app grid and the status-probe script.
 landing_body=$(run_curl "landing page request" -b "$JAR" "$BASE/")
@@ -136,6 +154,24 @@ grep -q 'id="app-grid"' <<<"$landing_body" \
 grep -q 'status-probe' <<<"$landing_body" \
   || fail "landing page is missing the status probe script"
 echo "ok: portal page (app grid + status probe)"
+
+# 4e. Response headers: HSTS on every response, and on each page the gateway
+# serves itself no framing, no MIME sniffing, no cross-origin referrer.
+for path in / /auth-code /info/smoke /tokens.css /favicon.ico; do
+  page_headers=$(run_curl "$path headers" -b "$JAR" -o /dev/null -D - "$BASE$path")
+  for header in 'Strict-Transport-Security: max-age=31536000' 'X-Frame-Options: DENY' \
+    'X-Content-Type-Options: nosniff' 'Referrer-Policy: same-origin' \
+    "Content-Security-Policy: frame-ancestors 'none'"; do
+    grep -qiF "$header" <<<"$page_headers" \
+      || fail "$path response lacks '$header':
+$page_headers"
+  done
+done
+auth_headers=$(run_curl "portal login page headers" -o /dev/null -D - -H 'Accept: text/html' "$BASE/auth/")
+grep -qiF 'Strict-Transport-Security: max-age=31536000' <<<"$auth_headers" \
+  || fail "/auth/ response lacks HSTS:
+$auth_headers"
+echo "ok: response headers (HSTS everywhere; framing, sniffing, referrer on the gateway's own pages)"
 
 # Announcement section: the dev overlay points EDGE_ANNOUNCEMENT_FILE at
 # announcements/smoke.md. Its Markdown must render, its HTML comment must be
