@@ -15,6 +15,8 @@
 #   4d. /ghostwriter (bare prefix, /ghostwriter/, any letter case) is routed
 #      behind forward_auth: 302 -> /auth without a session; with one, 502 or
 #      200 and never the portal's app grid
+#   4e. the portal answers with HSTS and the own-page headers (framing,
+#      sniffing, referrer, CSP)
 #   5. logout destroys the session server-side - replaying the pre-logout
 #      cookie is rejected
 #   6. the logins above reach the audit trail: auth-audit exported them as
@@ -151,6 +153,18 @@ grep -q 'id="app-grid"' <<<"$landing_body" \
 grep -q 'status-probe' <<<"$landing_body" \
   || fail "landing page is missing the status probe script"
 echo "ok: portal page (app grid + status probe)"
+
+# 4e. The portal's response headers: HSTS on every response, and on the
+# gateway's own pages no framing, no MIME sniffing, no cross-origin referrer.
+landing_headers=$(run_curl "landing page headers" -b "$JAR" -o /dev/null -D - "$BASE/")
+for header in 'Strict-Transport-Security: max-age=31536000' 'X-Frame-Options: DENY' \
+  'X-Content-Type-Options: nosniff' 'Referrer-Policy: same-origin' \
+  "Content-Security-Policy: frame-ancestors 'none'"; do
+  grep -qiF "$header" <<<"$landing_headers" \
+    || fail "landing page response lacks '$header':
+$landing_headers"
+done
+echo "ok: portal response headers (HSTS, framing, sniffing, referrer)"
 
 # Announcement section: the dev overlay points EDGE_ANNOUNCEMENT_FILE at
 # announcements/smoke.md. Its Markdown must render, its HTML comment must be

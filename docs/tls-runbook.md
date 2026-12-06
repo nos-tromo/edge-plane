@@ -21,7 +21,8 @@ own cert store on Linux). Until a browser trusts the root, it shows a
 certificate-warning interstitial — that is the accepted fallback for a
 LAN deployment with no public CA, not a bug; clicking through is safe
 because the certificate is generated locally on the gateway host, not
-downloaded from anywhere.
+downloaded from anywhere. Once a browser has trusted the root, HSTS takes
+that click-through away ([HSTS](#hsts) below).
 
 For Linux clients, `scripts/client-setup.sh` does the whole client side in
 one idempotent run — the `/etc/hosts` entry, the system trust store, and
@@ -73,6 +74,28 @@ is an IP no conformant TLS client sends SNI at all; without a default
 site, every such handshake fails with a TLS `internal_error` alert
 before Caddy ever routes the request.
 
+## HSTS
+
+The gateway sends `Strict-Transport-Security: max-age=31536000` on every
+response. A browser records it only over a connection whose certificate
+it trusts (a click-through visit records nothing), and from then on, for
+a year, it:
+
+- goes to `https://` even when given `http://`, so the `:80` redirect is
+  no longer a plain-HTTP first hop;
+- offers no way past a certificate warning for `EDGE_HOST`.
+
+A certificate the browser does not trust therefore locks it out instead
+of warning. Plan for that whenever the certificate changes source: after
+`make nuke` (a new internal root, below) and when switching between
+Option A and Option B, have the new root or the org certificate trusted on
+the clients first. Browsers ignore HSTS when `EDGE_HOST` is an IP address.
+
+The internal root carries no name constraint: a client that trusts it
+accepts a certificate it signs for any name, so whoever holds the key in
+the `edge-ca` volume could impersonate other sites to those clients. That
+is a residual risk of Option A; Option B avoids it.
+
 ## Recovering after `make nuke`
 
 `make nuke` destroys the `edge-ca` volume, which holds Caddy's internal
@@ -80,7 +103,9 @@ CA including its private key. Recovery is not a restart: destroying
 `edge-ca` mints a **new** root CA on the next `make up`, so every browser
 that trusted the old root must re-run Option A above — `make ca-export`,
 redistribute, re-trust — before it will reach the gateway without an
-interstitial. The same command destroys `edge-state`, so every user also
+interstitial; a browser that has recorded HSTS gets no interstitial to
+click through and is locked out until then. The same command destroys
+`edge-state`, so every user also
 loses their session and must re-authenticate.
 
 None of this applies under Option B: while `EDGE_TLS` points at org PEMs

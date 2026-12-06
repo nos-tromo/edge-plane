@@ -70,6 +70,20 @@
 	log_append user {http.request.header.X-Auth-User}
 }
 
+# Response headers for what this gateway serves itself: the portal (with its
+# password form), /auth-code, /info and their assets. Authelia's portal and
+# the apps set their own. The CSP restricts only what needs no exception
+# for the pages' inline scripts and styles: framing, <base>, plugins and
+# form targets.
+(own_page) {
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy same-origin
+		Content-Security-Policy "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'"
+	}
+}
+
 http://{$EDGE_HOST}:80 {
 	redir https://{$EDGE_HOST}{uri} permanent
 }
@@ -82,6 +96,10 @@ https://{$EDGE_HOST}:443 {
 	tls {$EDGE_TLS:internal}
 	import strip_identity
 	import access_log
+	# HSTS on every response: a browser that has been here refuses plain
+	# HTTP and a certificate warning for a year (docs/tls-runbook.md#hsts).
+	# Browsers ignore it when EDGE_HOST is an IP address.
+	header Strict-Transport-Security "max-age=31536000"
 
 	# Vendored infra-ui design tokens (landing/tokens.css — see its header
 	# for provenance): plain design-token CSS, not sensitive, so it's
@@ -92,6 +110,7 @@ https://{$EDGE_HOST}:443 {
 	# resolves the same way from both landing and auth-code.
 	@tokens path /tokens.css
 	handle @tokens {
+		import own_page
 		root * /srv/landing
 		file_server
 	}
@@ -103,6 +122,7 @@ https://{$EDGE_HOST}:443 {
 	# and the files say nothing about anyone.
 	@brand path /favicon.ico /favicon.svg /favicon-32.png /apple-touch-icon.png
 	handle @brand {
+		import own_page
 		root * /srv/landing
 		file_server
 	}
@@ -204,6 +224,7 @@ https://{$EDGE_HOST}:443 {
 	@authcode path /auth-code /auth-code/*
 	handle @authcode {
 		import authed
+		import own_page
 		root * /srv/authcode
 		rewrite * /index.html
 		templates
@@ -219,6 +240,7 @@ https://{$EDGE_HOST}:443 {
 	# digits and hyphens, so the *.example.md templates never render.
 	@info path /info/*
 	handle @info {
+		import own_page
 		root * /srv/landing
 		rewrite * /info.html
 		templates {
@@ -240,6 +262,7 @@ https://{$EDGE_HOST}:443 {
 	# directly.
 	handle {
 		import authed
+		import own_page
 		root * /srv/landing
 		templates {
 			root /srv/portal
