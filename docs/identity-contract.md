@@ -71,6 +71,11 @@ itself (`/auth`, `forward_auth`) still gets it. `scripts/check-edge-secrets.sh`
 fails a route without the snippet, and `scripts/smoke.sh` checks that the
 dev upstream never sees the cookie.
 
+This stops replay from the server side: a compromised backend, or a log
+that records request headers. It does not separate the apps in the
+browser: all of them share one origin, so script that an app serves can
+send requests with the user's cookies to every other route of the gateway.
+
 ## Edge secret
 
 Each app that consumes the identity headers gets its own secret, set in

@@ -91,6 +91,16 @@ of warning. Plan for that whenever the certificate changes source: after
 Option A and Option B, have the new root or the org certificate trusted on
 the clients first. Browsers ignore HSTS when `EDGE_HOST` is an IP address.
 
+HSTS covers the host name on every port. On a host reached by name that
+also runs a member's dev overlay (`make up-dev`), those plain-HTTP ports
+(`http://<EDGE_HOST>:<port>`) no longer open in a browser that has trusted
+the gateway; reach them by IP or through an SSH tunnel to `localhost`.
+
+To let one browser past a recorded HSTS entry, delete it there: in
+Chromium-based browsers under `chrome://net-internals/#hsts` (Delete domain
+security policies), in Firefox with "Forget About This Site" on the host
+in the history.
+
 The internal root carries no name constraint: a client that trusts it
 accepts a certificate it signs for any name, so whoever holds the key in
 the `edge-ca` volume could impersonate other sites to those clients. That

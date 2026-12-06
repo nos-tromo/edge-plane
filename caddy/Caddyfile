@@ -50,6 +50,9 @@
 # that); an upstream's own cookies pass on unchanged.
 (no_session_cookie) {
 	header_up Cookie `(^|;\s*)authelia_session=[^;]*` ""
+	# A leading separator left by the first line: some parsers drop the
+	# whole header when it starts with "; ".
+	header_up Cookie `^;\s*` ""
 }
 
 # Access log: one JSON line per request with the authenticated account

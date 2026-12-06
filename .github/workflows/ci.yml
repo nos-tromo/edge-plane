@@ -65,7 +65,7 @@ jobs:
               echo "compose accepted an empty ${name}_EDGE_SECRET" >&2
               exit 1
             fi
-            grep -q "${name}_EDGE_SECRET must be set" refused.txt
+            grep -q "${name}_EDGE_SECRET must be set" refused.txt || { cat refused.txt; exit 1; }
           done
       - name: caddy validate
         run: |

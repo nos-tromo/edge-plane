@@ -46,10 +46,12 @@ The `EDGE_SESSION_*` values use Authelia's duration syntax (`30m`, `12h`,
 its template filter, so the file itself stays untouched across updates.
 
 `.env.example` leaves the three `AUTHELIA_*` values, `EDGE_HOST` and the
-six `*_EDGE_SECRET`s empty: `make up` refuses to start until they are set.
-Generate the secrets with `openssl rand -hex 32`, or run deploy's
-`make env ENV_GENERATE=1`, which writes each shared one into both members'
-`.env`.
+six `*_EDGE_SECRET`s empty: `make up` refuses to start until they are set,
+and so does every other target that runs compose (`make down`, `ps`,
+`logs`, `bundle`, `user`). Generate the secrets with `openssl rand -hex 32`,
+or run deploy's `make env ENV_GENERATE=1`, which writes each shared one
+into both members' `.env`; on an upgrade, run it right after pulling the
+new version.
 
 ## UI language
 
