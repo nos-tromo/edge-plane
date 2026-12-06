@@ -4,10 +4,12 @@
 # adapted to JSON by the pinned Caddy image (no network, nothing started),
 # and every reverse_proxy handler must send exactly its own probe as
 # X-Edge-Secret: a copy-pasted route that names a neighbour's variable sends
-# the wrong secret, so that app's backend answers 401 to everyone.
+# the wrong secret, so that app's backend answers 401 to everyone. Each must
+# also drop the gateway's session cookie (the no_session_cookie snippet).
 #
 # Not checked: the authelia:9091 handlers (`handle @auth` and the
-# forward_auth that `import authed` expands to). They carry no edge secret.
+# forward_auth that `import authed` expands to). They carry no edge secret,
+# and Authelia is the one upstream that needs the session cookie.
 #
 # Adding an upstream means adding its row to UPSTREAMS below; a routed
 # upstream that has no row fails the check.
@@ -53,6 +55,8 @@ import sys
 with open(sys.argv[1]) as fh:
     config = json.load(fh)
 expected = dict(arg.split("=", 1) for arg in sys.argv[2:])
+# The no_session_cookie snippet's search, with an empty replacement.
+SESSION_COOKIE = r"(^|;\s*)authelia_session=[^;]*"
 
 proxies = {}
 
@@ -68,9 +72,14 @@ def walk(node):
                 name.lower() == "x-edge-secret"
                 for name in [*ops.get("add", {}), *ops.get("delete", []), *ops.get("replace", {})]
             )
+            drops_cookie = any(
+                name.lower() == "cookie"
+                and any(r.get("search_regexp") == SESSION_COOKIE and not r.get("replace") for r in rules)
+                for name, rules in ops.get("replace", {}).items()
+            )
             for upstream in node.get("upstreams", []):
                 proxies.setdefault(upstream.get("dial"), []).append(
-                    (sent.get("x-edge-secret"), changed)
+                    (sent.get("x-edge-secret"), changed, drops_cookie)
                 )
         for value in node.values():
             walk(value)
@@ -83,7 +92,7 @@ walk(config.get("apps", {}))
 
 failed = False
 for upstream, probe in expected.items():
-    for sent, changed in proxies.get(upstream) or [(None, False)]:
+    for sent, changed, drops_cookie in proxies.get(upstream) or [(None, False, False)]:
         if changed:
             print(f"FAIL: {upstream} adds, deletes or replaces X-Edge-Secret", file=sys.stderr)
             failed = True
@@ -93,10 +102,13 @@ for upstream, probe in expected.items():
         elif sent != [probe]:
             print(f"FAIL: {upstream} carries the wrong secret", file=sys.stderr)
             failed = True
+        if not drops_cookie:
+            print(f"FAIL: {upstream} passes the session cookie on", file=sys.stderr)
+            failed = True
 for upstream in sorted(set(proxies) - set(expected) - {"authelia:9091"}):
     print(f"FAIL: {upstream} is routed but has no row in this script", file=sys.stderr)
     failed = True
 if failed:
     sys.exit(1)
-print(f"ok: {len(expected)} upstreams, each with its own edge secret")
+print(f"ok: {len(expected)} upstreams, each with its own edge secret and without the session cookie")
 PY

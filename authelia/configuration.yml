@@ -79,6 +79,9 @@ identity_validation:
     require_second_factor: true
 
 session:
+  # The Caddyfile's no_session_cookie snippet keeps this cookie from every
+  # upstream by name (and scripts/check-edge-secrets.sh checks it): rename
+  # it there too.
   name: authelia_session
   same_site: lax
   # Defaults would be 1h expiration / 5min inactivity — the cause of the

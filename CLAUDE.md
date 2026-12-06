@@ -140,6 +140,12 @@ Every request through the gateway follows strip → auth → inject:
    placeholder in the header. obs-plane's two Grafanas get the same pair
    (`GRAFANA_EDGE_SECRET`, `AUDIT_EDGE_SECRET`), checked by a guard in
    front of each; the audit viewer's guard refuses requests without it.
+5. Each upstream's `reverse_proxy` also imports `no_session_cookie`, which
+   cuts Authelia's `authelia_session` out of the `Cookie` header: an
+   upstream holding it could replay it at the gateway as the user. A new
+   route needs the import too; `scripts/check-edge-secrets.sh` fails
+   without it. If the cookie's `name:` in `authelia/configuration.yml`
+   changes, change the snippet and that script's `SESSION_COOKIE` with it.
 
 The `access_log` snippet writes one filtered JSON line per request (no
 query string, no headers; `user` from `X-Auth-User`, request id as

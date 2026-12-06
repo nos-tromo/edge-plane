@@ -8,7 +8,8 @@
 #   4. client-forged X-Auth-User, X-Auth-Groups, and X-Auth-Name headers
 #      NEVER reach the upstream
 #   4b. the upstream receives the gateway's X-Edge-Secret and a gateway-
-#      generated X-Request-ID, never the client-forged ones
+#      generated X-Request-ID, never the client-forged ones, and none of
+#      the session cookies the login set
 #   4c. /grafana and /audit refuse a user outside their group, in any
 #      letter case
 #   4d. /ghostwriter (bare prefix, /ghostwriter/, any letter case) is routed
@@ -127,6 +128,20 @@ $body"
 grep -qi "forged-request-id" <<<"$body" && fail "forged X-Request-ID reached the upstream:
 $body"
 echo "ok: X-Edge-Secret + X-Request-ID set by the gateway; forged values replaced"
+
+# The cookies the login put in the jar (Netscape format: name in field 6;
+# HttpOnly ones start with "#HttpOnly_", comments with "# ") stay with the
+# gateway: the request above sent them, the upstream must not see them.
+jar_cookies=0
+while read -r cookie; do
+  jar_cookies=$((jar_cookies + 1))
+  if grep -qiE "^Cookie:.*[ ;]${cookie}=" <<<"$body"; then
+    fail "session cookie $cookie reached the upstream:
+$body"
+  fi
+done < <(awk '!/^# / && NF >= 7 { print $6 }' "$JAR")
+[[ "$jar_cookies" -gt 0 ]] || fail "the login put no cookie in the jar"
+echo "ok: the session cookies ($jar_cookies) stay with the gateway"
 
 # Portal reachable with the session, and actually the portal: the rendered
 # page must contain the app grid and the status-probe script.

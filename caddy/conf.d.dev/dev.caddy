@@ -4,5 +4,6 @@ handle /whoami/* {
 	reverse_proxy whoami:80 {
 		header_up X-Edge-Secret "{$WHOAMI_EDGE_SECRET}"
 		header_up X-Request-ID {http.request.uuid}
+		import no_session_cookie
 	}
 }

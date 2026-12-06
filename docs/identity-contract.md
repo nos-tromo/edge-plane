@@ -60,6 +60,17 @@ use it internally. Full rationale, including why trusted-header
 was chosen over pushing token validation into three apps, is in
 [2026-07-23-edge-plane-design.md](2026-07-23-edge-plane-design.md).
 
+**The session cookie stays with the gateway.** Authelia's session cookie
+(`authelia_session`) is what makes a browser signed in at the gateway, so
+an upstream that received it could present it at the gateway as that
+user and reach every other route, past the per-app edge secrets. Every
+upstream's `reverse_proxy` block therefore imports the `no_session_cookie`
+snippet, which cuts that one cookie out of the `Cookie` header; an app's
+own cookies (Grafana's session, for one) pass on unchanged. Authelia
+itself (`/auth`, `forward_auth`) still gets it. `scripts/check-edge-secrets.sh`
+fails a route without the snippet, and `scripts/smoke.sh` checks that the
+dev upstream never sees the cookie.
+
 ## Edge secret
 
 Each app that consumes the identity headers gets its own secret, set in

@@ -43,6 +43,15 @@
 	}
 }
 
+# The gateway's own session cookie stays with the gateway. No upstream needs
+# it, and an upstream that received it could present it here as the user,
+# reaching every other route past the per-app edge secrets. Imported into
+# every upstream's reverse_proxy block (scripts/check-edge-secrets.sh checks
+# that); an upstream's own cookies pass on unchanged.
+(no_session_cookie) {
+	header_up Cookie `(^|;\s*)authelia_session=[^;]*` ""
+}
+
 # Access log: one JSON line per request with the authenticated account
 # (`user`) and Caddy's request id (`uuid`, the value the app upstreams
 # receive as X-Request-ID). The query string is cut from the URI and
@@ -128,6 +137,7 @@ https://{$EDGE_HOST}:443 {
 		import authed
 		reverse_proxy docint-frontend:8080 {
 			header_up X-Edge-Secret "{$DOCINT_EDGE_SECRET}"
+			import no_session_cookie
 			header_up X-Request-ID {http.request.uuid}
 		}
 	}
@@ -136,6 +146,7 @@ https://{$EDGE_HOST}:443 {
 		import authed
 		reverse_proxy nextext-frontend:8080 {
 			header_up X-Edge-Secret "{$NEXTEXT_EDGE_SECRET}"
+			import no_session_cookie
 			header_up X-Request-ID {http.request.uuid}
 		}
 	}
@@ -144,6 +155,7 @@ https://{$EDGE_HOST}:443 {
 		import authed
 		reverse_proxy translator-frontend:8080 {
 			header_up X-Edge-Secret "{$TRANSLATOR_EDGE_SECRET}"
+			import no_session_cookie
 			header_up X-Request-ID {http.request.uuid}
 		}
 	}
@@ -155,6 +167,7 @@ https://{$EDGE_HOST}:443 {
 		import authed
 		reverse_proxy ghostwriter-frontend:8080 {
 			header_up X-Edge-Secret "{$GHOSTWRITER_EDGE_SECRET}"
+			import no_session_cookie
 			header_up X-Request-ID {http.request.uuid}
 		}
 	}
@@ -165,6 +178,7 @@ https://{$EDGE_HOST}:443 {
 		import authed
 		reverse_proxy grafana:3000 {
 			header_up X-Edge-Secret "{$GRAFANA_EDGE_SECRET}"
+			import no_session_cookie
 			header_up X-Request-ID {http.request.uuid}
 		}
 	}
@@ -178,6 +192,7 @@ https://{$EDGE_HOST}:443 {
 		import authed
 		reverse_proxy grafana-audit:3000 {
 			header_up X-Edge-Secret "{$AUDIT_EDGE_SECRET}"
+			import no_session_cookie
 			header_up X-Request-ID {http.request.uuid}
 		}
 	}
