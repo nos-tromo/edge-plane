@@ -318,7 +318,7 @@
         <summary><span class="app">{{if $de}}Passwort ändern{{else}}Change password{{end}}</span>
           <p>{{if $de}}Eigenes Passwort neu setzen{{else}}Set a new password for your account{{end}}</p>
         </summary>
-        <form id="pwform">
+        <form id="pwform" method="post">
           <input type="password" name="oldpw" required autocomplete="current-password"
                  placeholder="{{if $de}}Aktuelles Passwort{{else}}Current password{{end}}">
           <input type="password" name="newpw" required autocomplete="new-password"
