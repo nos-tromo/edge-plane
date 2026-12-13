@@ -32,14 +32,19 @@ Sie sich beim Support.
 Der Punkt neben dem Namen einer Anwendung zeigt ihren Zustand: grün heißt
 erreichbar, rot gestört, grau unbekannt oder kein Zugriff.
 
+Wie Sie mit docint, Nextext, translator und Ghostwriter arbeiten, steht in der
+Anleitung der jeweiligen Anwendung. Sie öffnet sich dort mit dem Fragezeichen
+oben rechts oder von der Startseite aus unter **Einstellungen und Hilfe →
+Anleitungen**.
+
 In docint, Nextext und translator geben Sie oben in der Zweckleiste den Zweck
 Ihrer Arbeit an, z. B. ein Aktenzeichen. In Ghostwriter ist die Angabe des
 Zwecks freiwillig, es sei denn, die Administration schreibt sie vor.
 
 ## Passwort ändern
 
-Auf der Startseite unter **Einstellungen → Passwort ändern**. Passwort
-vergessen? Wenden Sie sich an den Support.
+Auf der Startseite unter **Einstellungen und Hilfe → Passwort ändern**.
+Passwort vergessen? Wenden Sie sich an den Support.
 
 ## Neues Gerät oder zweiten Faktor verloren
 
@@ -53,5 +58,6 @@ Aktivität endet die Sitzung nach 4 Stunden, spätestens nach 12 Stunden.
 
 ## Problem melden
 
-Auf der Startseite unter **Einstellungen → Problem melden**, oder direkt an
-[Kontakt]. Bitte keine Fallinhalte; die Beschreibung des Problems genügt.
+Auf der Startseite unter **Einstellungen und Hilfe → Problem melden**, oder
+direkt an [Kontakt]. Bitte keine Fallinhalte; die Beschreibung des Problems
+genügt.

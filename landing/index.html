@@ -244,6 +244,8 @@
   .checklist { margin: .25rem 0 0; padding-left: 1rem;
                         color: var(--muted); font-size: var(--text-xs); }
   .checklist li { margin: .25rem 0; }
+  .guide-links { margin: 1rem 0 0; padding: 0; list-style: none; font-size: var(--text-sm); }
+  .guide-links a { display: block; padding: .375rem 0; color: var(--accent); }
   #pwchange summary { color: var(--accent); cursor: pointer; }
   #pwform { margin-top: 1rem; display: flex; flex-direction: column;
             gap: .5rem; }
@@ -311,7 +313,7 @@
   <section class="announcement" aria-labelledby="announcements-title">
 {{markdown $ann}}
   </section>{{end}}
-  <h1 class="section">{{if $de}}Einstellungen{{else}}Settings{{end}}</h1>
+  <h1 class="section">{{if $de}}Einstellungen und Hilfe{{else}}Settings and help{{end}}</h1>
   <ul id="settings-grid" data-close-label="{{if $de}}Schließen{{else}}Close{{end}}">
     <li class="tile">
       <details id="pwchange">
@@ -329,6 +331,24 @@
           <p id="pwmsg" role="status"></p>
         </form>
         <p class="hint">{{if $de}}Passwort vergessen? Wenden Sie sich an den Support.{{else}}Forgot your password? Contact technical support.{{end}}</p>
+      </details>
+    </li>
+    {{- /* Each app's own guide: @infra/ui's HelpDialog is open while the hash is #help. */}}
+    <li class="tile">
+      <details id="guides">
+        <summary><span class="app">{{if $de}}Anleitungen{{else}}User guides{{end}}</span>
+          <p>{{if $de}}So arbeiten Sie mit den Apps{{else}}How to work with the apps{{end}}</p>
+        </summary>
+        <ul class="guide-links">
+          <li><a href="/ghostwriter/#help">Ghostwriter</a></li>
+          <li><a href="/docint/#help">Document Intelligence</a></li>
+          <li><a href="/nextext/#help">Nextext</a></li>
+          <li><a href="/translator/#help">Translator</a></li>
+          {{- if fileExists "info/help.md"}}
+          <li><a href="/info/help">{{if $de}}Anmeldung und Konto{{else}}Signing in and your account{{end}}</a></li>
+          {{- end}}
+        </ul>
+        <p class="hint">{{if $de}}In jeder App öffnet das Fragezeichen oben rechts ihre Anleitung.{{else}}In every app, the question mark at the top right opens its guide.{{end}}</p>
       </details>
     </li>
     {{if $support}}<li class="tile">
