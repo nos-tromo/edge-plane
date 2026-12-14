@@ -1,5 +1,5 @@
 <!--
-Portal announcement — shown on the portal between "Apps" and "Settings"
+Portal announcement — shown on the portal between "Apps" and "Settings and help"
 (docs/configuration.md#portal-announcement).
 
 Write Markdown below this comment; start headings at `##`. HTML comments are

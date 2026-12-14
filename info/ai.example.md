@@ -21,9 +21,9 @@ Einige Anwendungen in diesem Portal arbeiten mit Künstlicher Intelligenz
 
 | Anwendung | Was die KI tut |
 |---|---|
-| docint | beantwortet Fragen zu Ihren Dokumenten, fasst zusammen und erstellt Berichte; nennt dazu die Fundstellen |
+| Document Intelligence | beantwortet Fragen zu Ihren Dokumenten, fasst zusammen und erstellt Berichte; nennt dazu die Fundstellen |
 | Nextext | schreibt Audio und Video mit, unterscheidet Sprecher, erkennt Namen, übersetzt und fasst zusammen |
-| translator | übersetzt Text |
+| Translator | übersetzt Text |
 | Ghostwriter | beantwortet Fragen im Chat, liest angehängte Dateien, rechnet mit Python und erstellt Tabellen und Dokumente |
 
 ## Was Sie wissen sollten
@@ -31,8 +31,8 @@ Einige Anwendungen in diesem Portal arbeiten mit Künstlicher Intelligenz
 - **Ergebnisse können falsch sein.** Sie werden maschinell erzeugt und
   können unvollständig, ungenau oder frei erfunden sein, auch wenn sie
   überzeugend klingen.
-- **Prüfen Sie jedes Ergebnis, bevor Sie es verwenden:** in docint an den
-  angegebenen Fundstellen, bei Mitschriften und Übersetzungen am Original.
+- **Prüfen Sie jedes Ergebnis, bevor Sie es verwenden:** in Document Intelligence
+  an den angegebenen Fundstellen, bei Mitschriften und Übersetzungen am Original.
 - **Entscheidungen treffen Menschen.** KI-Ergebnisse sind Arbeitshilfen. Sie
   dürfen nicht ungeprüft Grundlage einer Entscheidung über eine Person sein.
 - **Weitergabe:** [Regelung, ob und wie KI-erzeugte Inhalte bei der

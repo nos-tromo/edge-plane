@@ -153,7 +153,11 @@ grep -q 'id="app-grid"' <<<"$landing_body" \
   || fail "landing page is missing the app grid"
 grep -q 'status-probe' <<<"$landing_body" \
   || fail "landing page is missing the status probe script"
-echo "ok: portal page (app grid + status probe)"
+for app in docint nextext translator ghostwriter; do
+  grep -q "href=\"/$app/#help\"" <<<"$landing_body" \
+    || fail "landing page does not link the $app user guide"
+done
+echo "ok: portal page (app grid + status probe + user guides)"
 
 # 4e. Response headers: HSTS on every response, and on each page the gateway
 # serves itself no framing, no MIME sniffing, no cross-origin referrer.
@@ -217,7 +221,7 @@ for bad in /info/privacy.example /info/Smoke /info/..%2fannouncements%2fsmoke /i
   bad_code=$(run_curl "info page $bad" -b "$JAR" -o /dev/null -w '%{http_code}' "$BASE$bad")
   [[ "$bad_code" == "404" ]] || fail "expected 404 for $bad, got: $bad_code"
 done
-# The portal footer links exactly the known pages that exist on this host.
+# The portal links exactly the known pages that exist on this host.
 for slug in privacy ai accessibility terms help; do
   page_code=$(run_curl "info page $slug" -o /dev/null -w '%{http_code}' "$BASE/info/$slug")
   if grep -q "href=\"/info/$slug\"" <<<"$landing_body"; then

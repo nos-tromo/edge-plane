@@ -54,7 +54,7 @@ to it.
 | `/info/*` | — (Markdown, `info/`) | **none** | the operator's information pages, e.g. the privacy notice the login page links. Deliberately unauthenticated (it is due before the login); public on the network, so nothing private goes there. See [docs/configuration.md](docs/configuration.md#portal-information-pages) |
 | `/auth-code` | — (static, `authcode/`) | forward_auth | one-time verification code viewer for password self-service; gated to the account whose `X-Auth-Email` matches |
 | `/whoami/*` | `whoami:80` | forward_auth | **dev only** — header-echo upstream, added by `docker/compose.override.yaml` and routed via `caddy/conf.d.dev/dev.caddy`; absent in production |
-| everything else | static landing page (`landing/`) | forward_auth | portal with service tiles, status indicators, an optional Markdown announcement section ([docs/configuration.md](docs/configuration.md#portal-announcement)), a footer linking the information pages, and inline password-change form; light/dark via the shared `infra-ui-theme` tri-state toggle (OS-preference default) |
+| everything else | static landing page (`landing/`) | forward_auth | portal with service tiles, status indicators, an optional Markdown announcement section ([docs/configuration.md](docs/configuration.md#portal-announcement)), a footer linking the information pages, a tile linking each app's own user guide (`/<app>/#help`), and inline password-change form; light/dark via the shared `infra-ui-theme` tri-state toggle (OS-preference default) |
 
 Full design rationale, including the risk analysis for SPA sub-path serving
 and the Grafana access-model change from obs-plane's tunnel-only v1
