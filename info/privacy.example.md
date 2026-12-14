@@ -64,7 +64,7 @@ Was Sie in den Anwendungen selbst verarbeiten:
 - **Nextext:** Ihre Aufnahme bleibt gespeichert, bis Sie den Auftrag löschen
   oder der Dienst neu startet. Ergebnisdateien entstehen erst beim
   Herunterladen und werden nicht gespeichert.
-- **translator:** speichert keine Texte.
+- **Translator:** speichert keine Texte.
 - **Ghostwriter:** Chats werden 90 Tage nach ihrem Beginn gelöscht
   (`GHOSTWRITER_CHAT_RETENTION_DAYS`, prüfen), angehängte Dateien und
   Ergebnisse mit dem Chat, spätestens nach 7 Tagen (`WORKBENCH_RETENTION_DAYS`,

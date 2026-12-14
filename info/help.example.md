@@ -25,19 +25,19 @@ Sie sich beim Support.
 |---|---|
 | Document Intelligence | Fragen an Ihre Dokumente stellen, Berichte erstellen |
 | Nextext | Audio- und Videodateien transkribieren und übersetzen |
-| translator | Texte übersetzen |
+| Translator | Texte übersetzen |
 | Ghostwriter | Fragen im Chat stellen, Dateien auswerten, Tabellen und Dokumente erstellen |
 | Grafana | Monitoring, nur für die Administration |
 
 Der Punkt neben dem Namen einer Anwendung zeigt ihren Zustand: grün heißt
 erreichbar, rot gestört, grau unbekannt oder kein Zugriff.
 
-Für Document Intelligence, Nextext, translator und Ghostwriter gibt es jeweils
+Für Document Intelligence, Nextext, Translator und Ghostwriter gibt es jeweils
 eine eigene Anleitung. Diese öffnen Sie in der Anwendung über das Fragezeichen
 oben rechts oder auf der Startseite unter **Einstellungen und Hilfe →
 Anleitungen**.
 
-In Document Intelligence, Nextext und translator geben Sie oben in der
+In Document Intelligence, Nextext und Translator geben Sie oben in der
 Zweckleiste den Zweck Ihrer Arbeit an, z. B. ein Aktenzeichen. In Ghostwriter
 ist die Angabe des Zwecks freiwillig, es sei denn, die Administration schreibt sie vor.
 
