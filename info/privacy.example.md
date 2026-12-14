@@ -58,7 +58,7 @@ Die Angabe stimmt nur, wenn sie beim Entfernen des Kontos mitgelöscht werden.
 
 Was Sie in den Anwendungen selbst verarbeiten:
 
-- **docint:** Dokumente werden 365 Tage nach dem Hinzufügen gelöscht
+- **Document Intelligence:** Dokumente werden 365 Tage nach dem Hinzufügen gelöscht
   (`DOCUMENT_RETENTION_DAYS`, prüfen), Chats und Berichte zusammen mit ihrer
   ältesten Quelle. Chats können Sie jederzeit selbst löschen.
 - **Nextext:** Ihre Aufnahme bleibt gespeichert, bis Sie den Auftrag löschen

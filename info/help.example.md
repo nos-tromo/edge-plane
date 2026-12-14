@@ -23,23 +23,23 @@ Sie sich beim Support.
 
 | Anwendung | Wofür |
 |---|---|
-| docint | Fragen an Ihre Dokumente stellen, Berichte erstellen |
-| Nextext | Audio und Video mitschreiben und übersetzen |
-| translator | Text übersetzen |
-| Ghostwriter | im Chat Fragen stellen, Dateien anhängen, rechnen lassen und Tabellen oder Dokumente erstellen |
+| Document Intelligence | Fragen an Ihre Dokumente stellen, Berichte erstellen |
+| Nextext | Audio- und Videodateien transkribieren und übersetzen |
+| translator | Texte übersetzen |
+| Ghostwriter | Fragen im Chat stellen, Dateien auswerten, Tabellen und Dokumente erstellen |
 | Grafana | Monitoring, nur für die Administration |
 
 Der Punkt neben dem Namen einer Anwendung zeigt ihren Zustand: grün heißt
 erreichbar, rot gestört, grau unbekannt oder kein Zugriff.
 
-Wie Sie mit docint, Nextext, translator und Ghostwriter arbeiten, steht in der
-Anleitung der jeweiligen Anwendung. Sie öffnet sich dort mit dem Fragezeichen
-oben rechts oder von der Startseite aus unter **Einstellungen und Hilfe →
+Für Document Intelligence, Nextext, translator und Ghostwriter gibt es jeweils
+eine eigene Anleitung. Diese öffnen Sie in der Anwendung über das Fragezeichen
+oben rechts oder auf der Startseite unter **Einstellungen und Hilfe →
 Anleitungen**.
 
-In docint, Nextext und translator geben Sie oben in der Zweckleiste den Zweck
-Ihrer Arbeit an, z. B. ein Aktenzeichen. In Ghostwriter ist die Angabe des
-Zwecks freiwillig, es sei denn, die Administration schreibt sie vor.
+In Document Intelligence, Nextext und translator geben Sie oben in der
+Zweckleiste den Zweck Ihrer Arbeit an, z. B. ein Aktenzeichen. In Ghostwriter
+ist die Angabe des Zwecks freiwillig, es sei denn, die Administration schreibt sie vor.
 
 ## Passwort ändern
 
